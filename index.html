@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finance.AI - Seu Assistente Financeiro Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { box-sizing: border-box; }
+    * { font-family: 'Space Grotesk', sans-serif; }
+    html, body, #app { height: 100%; }
+    .gradient-bg { background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%); }
+    .card-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .glow-green { box-shadow: 0 0 30px rgba(16, 185, 129, 0.2); }
+    .ai-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .progress-bar { background: linear-gradient(90deg, #10b981, #8b5cf6); transition: width 0.5s ease-in-out; }
+    .category-tag.selected { background: rgba(139, 92, 246, 0.5); border-color: #8b5cf6; }
+    .tab-button { padding: 10px 20px; color: #94a3b8; transition: all 0.3s; border-bottom: 2px solid transparent; }
+    .tab-button.active { border-bottom: 2px solid #10b981; color: #10b981; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body class="h-full gradient-bg text-white overflow-hidden">
+  <div id="app" class="h-full w-full flex flex-col overflow-auto">
+    <header class="flex items-center justify-between p-4 md:p-6 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-violet-600 flex items-center justify-center glow-green">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+        </div>
+        <h1 class="text-xl md:text-2xl font-bold bg-gradient-to-r from-emerald-400 to-violet-400 bg-clip-text text-transparent">Finance.AI</h1>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-emerald-400 ai-pulse">
+        <div class="w-2 h-2 rounded-full bg-emerald-400"></div><span>IA Ativa</span>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-auto">
+      <div class="p-4 md:p-6 max-w-6xl mx-auto">
+        <div class="flex gap-4 mb-6 border-b border-white/10">
+          <button class="tab-button active" data-tab="dashboard">Dashboard</button> 
+          <button class="tab-button" data-tab="transactions">Transações</button>
+        </div>
+
+        <div id="dashboard-tab" class="tab-content animate-fadeIn">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div class="card-glass rounded-2xl p-6">
+              <p class="text-gray-400 text-sm mb-2">Renda Mensal (Total)</p>
+              <p class="text-3xl font-bold text-emerald-400" id="income-display">R$ 0,00</p>
+            </div>
+            <div class="card-glass rounded-2xl p-6">
+              <p class="text-gray-400 text-sm mb-2">Total Despesas</p>
+              <p class="text-3xl font-bold text-red-400" id="expenses-display">R$ 0,00</p>
+            </div>
+            <div class="card-glass rounded-2xl p-6">
+              <p class="text-gray-400 text-sm mb-2">Saldo Disponível</p>
+              <p class="text-3xl font-bold text-violet-400" id="balance-display">R$ 0,00</p>
+            </div>
+          </div>
+
+          <div class="card-glass rounded-2xl p-6 mb-6">
+            <p class="text-sm text-gray-400 mb-3">Comprometimento da Renda</p>
+            <div class="w-full bg-gray-800 rounded-full h-3 overflow-hidden">
+              <div class="progress-bar h-full rounded-full" id="progress-bar" style="width: 0%"></div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2" id="progress-text">0% do total</p>
+          </div>
+
+          <div class="card-glass rounded-2xl p-6">
+            <h3 class="text-lg font-semibold mb-4">Transações Recentes</h3>
+            <div id="recent-transactions" class="space-y-3">
+              <p class="text-gray-500 text-center py-8">Nenhuma transação registrada</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="transactions-tab" class="tab-content hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-1">
+              <div class="card-glass rounded-2xl p-6 sticky top-6">
+                <h3 class="text-lg font-semibold mb-4">Nova Transação</h3>
+                <div class="mb-4">
+                  <label class="block text-sm text-gray-400 mb-2">Tipo</label>
+                  <div class="flex gap-2">
+                    <button id="btn-expense" class="flex-1 py-2 px-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 font-medium transaction-type active" data-type="expense">Despesa</button> 
+                    <button id="btn-income" class="flex-1 py-2 px-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-400 font-medium transaction-type" data-type="income">Renda</button>
+                  </div>
+                </div>
+                <div class="mb-4">
+                  <label for="amount" class="block text-sm text-gray-400 mb-2">Valor</label> 
+                  <input type="number" id="amount" placeholder="0.00" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-violet-500 focus:outline-none">
+                </div>
+                <div class="mb-4">
+                  <label class="block text-sm text-gray-400 mb-2">Categoria</label>
+                  <div class="grid grid-cols-2 gap-2" id="categories-container"></div>
+                </div>
+                <div class="mb-4">
+                  <label for="description" class="block text-sm text-gray-400 mb-2">Descrição</label> 
+                  <input type="text" id="description" placeholder="Ex: Aluguel, Salário..." class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-violet-500 focus:outline-none">
+                </div>
+                <div class="mb-6">
+                  <label for="date" class="block text-sm text-gray-400 mb-2">Data</label> 
+                  <input type="date" id="date" class="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-white focus:border-violet-500 focus:outline-none">
+                </div>
+                <button id="add-transaction" class="w-full bg-gradient-to-r from-emerald-500 to-violet-600 hover:from-emerald-600 hover:to-violet-700 text-white font-semibold py-3 rounded-lg transition-all">Adicionar</button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+              <div class="card-glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold mb-4">Todas as Transações</h3>
+                <div id="all-transactions" class="space-y-2 max-h-96 overflow-y-auto"></div>
+              </div>
+
+              <div class="card-glass rounded-2xl p-6 border-l-4 border-violet-500">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-violet-600 flex items-center justify-center">✨</div>
+                  <h3 class="text-lg font-semibold">Assistente IA</h3>
+                </div>
+                <div id="ai-insights" class="space-y-3 text-sm text-gray-300">
+                  Adicione dados para receber conselhos.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const categories = {
+      expense: ['Alimentação', 'Transporte', 'Saúde', 'Lazer', 'Moradia', 'Outros'],
+      income: ['Salário', 'Freelance', 'Investimento', 'Outros']
+    };
+
+    let transactions = JSON.parse(localStorage.getItem('financas_ia')) || [];
+    let currentType = 'expense';
+    let selectedCategory = 'Alimentação';
+
+    function init() {
+      setupTabs();
+      setupTypeButtons();
+      renderCategories();
+      renderTransactions();
+      updateDashboard();
+      document.getElementById('date').valueAsDate = new Date();
+      
+      document.getElementById('add-transaction').addEventListener('click', addTransaction);
+    }
+
+    function setupTabs() {
+      document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+          btn.classList.add('active');
+          document.getElementById(`${btn.dataset.tab}-tab`).classList.remove('hidden');
+        });
+      });
+    }
+
+    function setupTypeButtons() {
+      const btnExpense = document.getElementById('btn-expense');
+      const btnIncome = document.getElementById('btn-income');
+
+      btnExpense.addEventListener('click', () => {
+        currentType = 'expense';
+        selectedCategory = categories.expense[0];
+        btnExpense.className = 'flex-1 py-2 px-3 rounded-lg bg-red-500/20 border border-red-500/50 text-red-400 font-medium';
+        btnIncome.className = 'flex-1 py-2 px-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-400 font-medium';
+        renderCategories();
+      });
+
+      btnIncome.addEventListener('click', () => {
+        currentType = 'income';
+        selectedCategory = categories.income[0];
+        btnIncome.className = 'flex-1 py-2 px-3 rounded-lg bg-green-500/20 border border-green-500/50 text-green-400 font-medium';
+        btnExpense.className = 'flex-1 py-2 px-3 rounded-lg bg-gray-800 border border-gray-700 text-gray-400 font-medium';
+        renderCategories();
+      });
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categories-container');
+      container.innerHTML = '';
+      categories[currentType].forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = `category-tag px-3 py-2 rounded-lg bg-gray-800 border border-gray-700 text-xs ${cat === selectedCategory ? 'selected' : ''}`;
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function addTransaction() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const description = document.getElementById('description').value;
+      const date = document.getElementById('date').value;
+
+      if (!amount || amount <= 0) return alert("Insira um valor válido");
+
+      const nova = { id: Date.now(), type: currentType, amount, category: selectedCategory, description, date };
+      transactions.push(nova);
+      save();
+      
+      document.getElementById('amount').value = '';
+      document.getElementById('description').value = '';
+      renderTransactions();
+      updateDashboard();
+    }
+
+    function save() {
+      localStorage.setItem('financas_ia', JSON.stringify(transactions));
+    }
+
+    function updateDashboard() {
+      const totalIncome = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+      const totalExpense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+      const balance = totalIncome - totalExpense;
+      const perc = totalIncome > 0 ? Math.min((totalExpense / totalIncome) * 100, 100) : 0;
+
+      document.getElementById('income-display').textContent = `R$ ${totalIncome.toFixed(2)}`;
+      document.getElementById('expenses-display').textContent = `R$ ${totalExpense.toFixed(2)}`;
+      document.getElementById('balance-display').textContent = `R$ ${balance.toFixed(2)}`;
+      document.getElementById('progress-bar').style.width = `${perc}%`;
+      document.getElementById('progress-text').textContent = `${perc.toFixed(1)}% da renda comprometida`;
+
+      updateAI(totalIncome, totalExpense, balance);
+    }
+
+    function updateAI(inc, exp, bal) {
+      const insights = document.getElementById('ai-insights');
+      if (transactions.length === 0) return;
+
+      let html = "";
+      if (bal < 0) html = `<div class="p-3 bg-red-500/10 rounded-lg text-red-300 border border-red-500/20">Cuidado! Você está gastando mais do que ganha. Tente reduzir a categoria mais alta.</div>`;
+      else if (bal > 0) html = `<div class="p-3 bg-emerald-500/10 rounded-lg text-emerald-300 border border-emerald-500/20">Parabéns! Você tem um saldo positivo de R$ ${bal.toFixed(2)}. Considere investir 10% disso.</div>`;
+      
+      insights.innerHTML = html;
+    }
+
+    function renderTransactions() {
+      const container = document.getElementById('all-transactions');
+      const recentContainer = document.getElementById('recent-transactions');
+      
+      const html = transactions.slice().reverse().map(t => `
+        <div class="flex items-center justify-between p-3 bg-gray-800/40 rounded-lg border border-white/5">
+          <div class="flex items-center gap-3">
+            <span class="p-2 bg-white/5 rounded-lg">${t.type === 'income' ? '💰' : '💸'}</span>
+            <div>
+              <p class="font-medium">${t.category}</p>
+              <p class="text-xs text-gray-500">${t.description || t.date}</p>
+            </div>
+          </div>
+          <p class="font-bold ${t.type === 'income' ? 'text-emerald-400' : 'text-red-400'}">
+            ${t.type === 'income' ? '+' : '-'} R$ ${t.amount.toFixed(2)}
+          </p>
+        </div>
+      `).join('');
+
+      container.innerHTML = html || '<p class="text-center text-gray-500">Nada por aqui...</p>';
+      recentContainer.innerHTML = html || '<p class="text-center text-gray-500">Nada por aqui...</p>';
+    }
+
+    init();
+  </script>
+</body>
+</html>
